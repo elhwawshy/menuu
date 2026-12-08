@@ -1,18 +1,23 @@
 document.addEventListener('DOMContentLoaded', function () {
-    const TOTAL_PAGES = 14;
-    const CANDIDATE_FOLDERS = ['images/', '']; // بيدور جوه مجلد images أو برّه جنب index.html
+    // ========== هنا تعدّل بداية ونهاية أرقام الصور ==========
+    const START_PAGE = 0;   // يبدأ من صورة رقم 0 (الغلاف)
+    const END_PAGE = 14;    // آخر صورة رقم 14 (لو آخر صورة عندك 13 غيّر الرقم ده لـ 13)
+    const TOTAL_PAGES = END_PAGE - START_PAGE + 1;
+
+    const CANDIDATE_FOLDERS = ['images/', ''];
     const CANDIDATE_EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.JPG', '.JPEG', '.PNG', '.jpg.jpg'];
 
-    let detectedPattern = null; // أول ما يلاقي أول صورة بيحفظ مكانها وامتدادها لباقي الصفحات
+    let detectedPattern = null;
 
     const bookElement = document.getElementById('book');
     const pageWraps = [];
     const loadedState = new Array(TOTAL_PAGES).fill(false);
     const loadingState = new Array(TOTAL_PAGES).fill(false);
 
-    // 1. إنشاء الـ 14 صفحة
-    for (let i = 1; i <= TOTAL_PAGES; i++) {
-        const isCover = (i === 1 || i === TOTAL_PAGES);
+    // 1. إنشاء الصفحات بداية من START_PAGE (صفر)
+    for (let i = 0; i < TOTAL_PAGES; i++) {
+        const pageNum = START_PAGE + i;
+        const isCover = (i === 0 || i === TOTAL_PAGES - 1);
         const pageDiv = document.createElement('div');
         pageDiv.className = isCover ? 'page page-cover' : 'page';
         if (isCover) {
@@ -36,9 +41,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     <div class="blur-box"></div>
                     <div class="blur-box"></div>
                 </div>
-                <div class="loading-label">Loading Page ${i}...</div>
+                <div class="loading-label">Loading Page ${pageNum}...</div>
             </div>
-            <img class="menu-photo" alt="Menu Page ${i}" decoding="async">
+            <img class="menu-photo" alt="Menu Page ${pageNum}" decoding="async">
         `;
 
         pageDiv.appendChild(wrap);
@@ -46,7 +51,6 @@ document.addEventListener('DOMContentLoaded', function () {
         pageWraps.push(wrap);
     }
 
-    // تجهيز قائمة المسارات المحتملة لكل صورة
     function getCandidates(pageNum) {
         const list = [];
         if (detectedPattern) {
@@ -67,13 +71,13 @@ document.addEventListener('DOMContentLoaded', function () {
         return list;
     }
 
-    // 2. دالة التحميل الذكي مع التجربة التلقائية للمسار والامتداد
+    // 2. دالة التحميل الذكي
     function loadPageImage(index, highPriority = false) {
         if (index < 0 || index >= TOTAL_PAGES) return Promise.resolve();
         if (loadedState[index] || loadingState[index]) return Promise.resolve();
 
         loadingState[index] = true;
-        const pageNum = index + 1;
+        const pageNum = START_PAGE + index;
         const wrap = pageWraps[index];
         const img = wrap.querySelector('.menu-photo');
         const label = wrap.querySelector('.loading-label');
@@ -123,18 +127,14 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 3. التحميل التلقائي في الخلفية بسرعة
+    // 3. التحميل التلقائي في الخلفية
     async function preloadAllInBackground() {
-        // نحمل الغلاف الأول عشان نلقط الامتداد والمجلد الصح فوراً
         await loadPageImage(0, true);
-
-        // نحمل صفحة 2 و 3 فوراً
         await Promise.all([
             loadPageImage(1, true),
             loadPageImage(2, true)
         ]);
 
-        // نحمل باقي الصفحات في الخلفية تلقائياً (صورتين في المرة)
         for (let i = 3; i < TOTAL_PAGES; i += 2) {
             await Promise.all([
                 loadPageImage(i),
@@ -150,18 +150,18 @@ document.addEventListener('DOMContentLoaded', function () {
         loadPageImage(pageIndex - 1, false);
     }
 
-    // 4. تشغيل الكتاب
+    // 4. تشغيل الكتاب بأبعاد مطابقة لورقة المنيو (نسبة 3:4 بدون مطّ)
     const isMobile = window.innerWidth < 820;
     const pageFlip = new St.PageFlip(bookElement, {
-        width: 360,
-        height: 640,
+        width: 400,
+        height: 550,
         size: "stretch",
         minWidth: 280,
-        maxWidth: 440,
-        minHeight: 520,
-        maxHeight: 780,
+        maxWidth: 480,
+        minHeight: 385,
+        maxHeight: 660,
         showCover: true,
-        maxShadowOpacity: 0.45,
+        maxShadowOpacity: 0.4,
         mobileScrollSupport: false,
         usePortrait: isMobile,
         swipeDistance: 25,
@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', function () {
     pageFlip.loadFromHTML(document.querySelectorAll('.page'));
     preloadAllInBackground();
 
-    // 5. أزرار التنقل
+    // 5. أزرار التنقل ومؤشر الصفحات
     const prevBtn = document.getElementById('prev-btn');
     const nextBtn = document.getElementById('next-btn');
     const indicator = document.getElementById('page-indicator');
@@ -180,15 +180,16 @@ document.addEventListener('DOMContentLoaded', function () {
     prevBtn.addEventListener('click', () => pageFlip.flipPrev());
 
     pageFlip.on('flip', (e) => {
-        const currentPage = e.data;
-        prioritizeAround(currentPage);
+        const currentIndex = e.data;
+        const pageNum = START_PAGE + currentIndex;
+        prioritizeAround(currentIndex);
 
-        if (currentPage === 0) {
+        if (currentIndex === 0) {
             indicator.textContent = "Cover";
-        } else if (currentPage === TOTAL_PAGES - 1) {
+        } else if (currentIndex === TOTAL_PAGES - 1) {
             indicator.textContent = "Back";
         } else {
-            indicator.textContent = `${currentPage + 1} / ${TOTAL_PAGES}`;
+            indicator.textContent = `${pageNum} / ${END_PAGE}`;
         }
     });
 });

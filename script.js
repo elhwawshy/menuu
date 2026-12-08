@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
     // ========== هنا تعدّل بداية ونهاية أرقام الصور ==========
     const START_PAGE = 0;   // يبدأ من صورة رقم 0 (الغلاف)
-    const END_PAGE = 14;    // آخر صورة رقم 14 (لو آخر صورة عندك 13 غيّر الرقم ده لـ 13)
+    const END_PAGE = 13;    // آخر صورة رقم 14 (لو آخر صورة عندك 13 غيّر الرقم ده لـ 13)
     const TOTAL_PAGES = END_PAGE - START_PAGE + 1;
 
     const CANDIDATE_FOLDERS = ['images/', ''];

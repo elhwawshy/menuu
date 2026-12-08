@@ -6,23 +6,24 @@
 }
 
 :root {
-    --page-bg: #F6EFE2;        /* Antique White */
-    --text-brown: #3B2214;     /* Deep Coffee Brown */
-    --gold-accent: #B88A44;    /* Matte Gold */
-    --scene-bg: #231610;       /* Dark Espresso Background */
+    --page-bg: #EBF7FD;        /* أبيض سماوي فاتح للصفحات */
+    --text-dark: #0E3A5D;      /* أزرق سماوي غامق للنصوص والأزرار */
+    --sky-accent: #38A3D9;     /* لون سماوي رئيسي */
+    --sky-light: #8ED1F2;      /* سماوي ناعم */
+    --scene-top: #4FA8DC;      /* بداية تدرج الخلفية السماوية */
+    --scene-bottom: #124E78;   /* نهاية تدرج الخلفية السماوية */
 }
 
 html, body {
     width: 100%;
     height: 100dvh;
     overflow: hidden;
-    background: radial-gradient(circle at center, #362218 0%, var(--scene-bg) 100%);
+    background: radial-gradient(circle at top, var(--scene-top) 0%, var(--scene-bottom) 100%);
     font-family: 'Poppins', sans-serif;
     user-select: none;
     touch-action: manipulation;
 }
 
-/* نفس المقاس المظبوط للموبايل والكمبيوتر */
 .scene {
     width: 100%;
     height: 100dvh;
@@ -30,13 +31,13 @@ html, body {
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 8px 12px;
-    gap: 8px;
+    padding: 12px 10px 14px;
+    gap: 10px;
 }
 
 .book-wrapper {
     width: 100%;
-    max-width: 430px;
+    max-width: 440px;
     flex: 1;
     display: flex;
     justify-content: center;
@@ -46,16 +47,16 @@ html, body {
 
 @media (min-width: 820px) {
     .book-wrapper {
-        max-width: 860px;
+        max-width: 880px;
     }
 }
 
-/* تنسيق صفحة الصورة */
+/* تنسيق الصفحة */
 .page {
     background-color: var(--page-bg);
     overflow: hidden;
     position: relative;
-    box-shadow: inset 0 0 24px rgba(59, 34, 20, 0.12);
+    box-shadow: 0 8px 25px rgba(10, 46, 74, 0.28);
 }
 
 .page-image-wrap {
@@ -63,10 +64,10 @@ html, body {
     height: 100%;
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #F6EFE2 0%, #E7DCC6 100%);
+    background: linear-gradient(135deg, #F0F9FE 0%, #D5EEFA 100%);
 }
 
-/* ========== تأثير الصفحة الضبابية أثناء التحميل ========== */
+/* ========== تأثير الصفحة الضبابية باللون السماوي ========== */
 .blur-placeholder {
     position: absolute;
     inset: 0;
@@ -77,22 +78,21 @@ html, body {
     justify-content: space-between;
     background: linear-gradient(
         110deg,
-        #EFE6D5 20%,
-        #FAF4E8 45%,
-        #E8DCC6 70%
+        #D6EFFB 20%,
+        #F2FAFE 45%,
+        #C5E7F8 70%
     );
     background-size: 220% 100%;
     animation: pageShimmer 1.4s ease-in-out infinite;
     transition: opacity 0.45s ease, visibility 0.45s ease;
 }
 
-/* خطوط ضبابية توحي بوجود محتوى منيو قيد الظهور */
 .blur-skeleton {
     display: flex;
     flex-direction: column;
     gap: 12px;
     filter: blur(5px);
-    opacity: 0.55;
+    opacity: 0.6;
 }
 
 .blur-title {
@@ -100,14 +100,14 @@ html, body {
     width: 55%;
     margin: 0 auto 12px;
     border-radius: 8px;
-    background: rgba(184, 138, 68, 0.45);
+    background: rgba(56, 163, 217, 0.45);
 }
 
 .blur-line {
     height: 11px;
     width: 100%;
     border-radius: 6px;
-    background: rgba(59, 34, 20, 0.22);
+    background: rgba(14, 58, 93, 0.2);
 }
 
 .blur-line.short {
@@ -119,13 +119,13 @@ html, body {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
     filter: blur(6px);
-    opacity: 0.45;
+    opacity: 0.5;
 }
 
 .blur-box {
     height: 75px;
     border-radius: 10px;
-    background: rgba(184, 138, 68, 0.35);
+    background: rgba(56, 163, 217, 0.35);
 }
 
 .loading-label {
@@ -133,22 +133,20 @@ html, body {
     font-family: 'Cinzel', serif;
     font-size: 0.72rem;
     letter-spacing: 2px;
-    color: rgba(59, 34, 20, 0.55);
+    color: rgba(14, 58, 93, 0.65);
 }
 
-/* إخفاء الطبقة الضبابية فور اكتمال الصورة */
 .page-image-wrap.is-loaded .blur-placeholder {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
 }
 
-/* ========== الصورة الحقيقية مع تأثير Blur-Up ========== */
+/* ========== عرض الصورة بأبعادها الصحيحة ========== */
 .menu-photo {
     width: 100%;
     height: 100%;
-    /* لو صورك بنفس مقاس الصفحة بالظبط خليها cover، ولو فيها كلام على الحروف سيبها cover أو غيّرها لـ contain */
-    object-fit: cover;
+    object-fit: contain;       /* يحفظ أبعاد الصورة الطبيعية بدون مطّ أو قص */
     display: block;
     filter: blur(18px);
     transform: scale(1.04);
@@ -159,11 +157,11 @@ html, body {
 
 .page-image-wrap.is-loaded .menu-photo {
     filter: blur(0);
+    /* لو كل صورك فيها برواز أسود زي الصورة اللي بعتها وعايز تخفيه، غير 1 إلى 1.13 */
     transform: scale(1);
     opacity: 1;
 }
 
-/* لو نسيت تحط صورة معينة أثناء التجربة تظهر رسالة أنيقة بدل أيقونة مكسورة */
 .page-image-wrap.is-error .blur-placeholder {
     animation: none;
     justify-content: center;
@@ -181,12 +179,12 @@ html, body {
     100% { background-position: -200% 0; }
 }
 
-/* ========== أزرار التحكم بالأسفل ========== */
+/* ========== أزرار التحكم باللون السماوي ========== */
 .controls-bar {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
 }
 
 .controls {
@@ -196,35 +194,38 @@ html, body {
 }
 
 .nav-btn {
-    background-color: var(--page-bg);
-    color: var(--text-brown);
-    border: 1px solid var(--gold-accent);
-    padding: 6px 16px;
+    background-color: #FFFFFF;
+    color: var(--text-dark);
+    border: 1.5px solid var(--sky-light);
+    padding: 7px 18px;
     border-radius: 25px;
     font-family: 'Poppins', sans-serif;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
+    box-shadow: 0 3px 10px rgba(10, 46, 74, 0.2);
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .nav-btn:active,
 .nav-btn:hover {
-    background-color: var(--gold-accent);
-    color: #fff;
+    background-color: var(--sky-accent);
+    color: #FFFFFF;
+    border-color: #FFFFFF;
 }
 
 #page-indicator {
-    color: var(--page-bg);
+    color: #FFFFFF;
     font-family: 'Cinzel', serif;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
+    font-weight: 600;
     min-width: 78px;
     text-align: center;
     letter-spacing: 1px;
 }
 
 .swipe-hint {
-    font-size: 0.65rem;
-    color: rgba(246, 239, 226, 0.6);
+    font-size: 0.68rem;
+    color: rgba(255, 255, 255, 0.8);
     letter-spacing: 0.5px;
-}
+        }

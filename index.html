@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Taiba Golden Coffee - Menu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="scene">
+        <div class="book-wrapper">
+            <!-- الصفحات الـ 14 هتتولد هنا تلقائياً من script.js -->
+            <div id="book" class="flip-book"></div>
+        </div>
+
+        <!-- أزرار التحكم للموبايل -->
+        <div class="controls-bar">
+            <div class="controls">
+                <button id="prev-btn" class="nav-btn">← Prev</button>
+                <span id="page-indicator">Cover</span>
+                <button id="next-btn" class="nav-btn">Next →</button>
+            </div>
+            <p class="swipe-hint">Swipe page corners to flip</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --page-bg: #F6EFE2;        /* Antique White */
+    --text-brown: #3B2214;     /* Deep Coffee Brown */
+    --gold-accent: #B88A44;    /* Matte Gold */
+    --scene-bg: #231610;       /* Dark Espresso Background */
+}
+
+html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #362218 0%, var(--scene-bg) 100%);
+    font-family: 'Poppins', sans-serif;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+/* نفس المقاس المظبوط للموبايل والكمبيوتر */
+.scene {
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 8px 12px;
+    gap: 8px;
+}
+
+.book-wrapper {
+    width: 100%;
+    max-width: 430px;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    touch-action: none;
+}
+
+@media (min-width: 820px) {
+    .book-wrapper {
+        max-width: 860px;
+    }
+}
+
+/* تنسيق صفحة الصورة */
+.page {
+    background-color: var(--page-bg);
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 0 24px rgba(59, 34, 20, 0.12);
+}
+
+.page-image-wrap {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #F6EFE2 0%, #E7DCC6 100%);
+}
+
+/* ========== تأثير الصفحة الضبابية أثناء التحميل ========== */
+.blur-placeholder {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 26px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(
+        110deg,
+        #EFE6D5 20%,
+        #FAF4E8 45%,
+        #E8DCC6 70%
+    );
+    background-size: 220% 100%;
+    animation: pageShimmer 1.4s ease-in-out infinite;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+/* خطوط ضبابية توحي بوجود محتوى منيو قيد الظهور */
+.blur-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    filter: blur(5px);
+    opacity: 0.55;
+}
+
+.blur-title {
+    height: 22px;
+    width: 55%;
+    margin: 0 auto 12px;
+    border-radius: 8px;
+    background: rgba(184, 138, 68, 0.45);
+}
+
+.blur-line {
+    height: 11px;
+    width: 100%;
+    border-radius: 6px;
+    background: rgba(59, 34, 20, 0.22);
+}
+
+.blur-line.short {
+    width: 72%;
+}
+
+.blur-photos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    filter: blur(6px);
+    opacity: 0.45;
+}
+
+.blur-box {
+    height: 75px;
+    border-radius: 10px;
+    background: rgba(184, 138, 68, 0.35);
+}
+
+.loading-label {
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    color: rgba(59, 34, 20, 0.55);
+}
+
+/* إخفاء الطبقة الضبابية فور اكتمال الصورة */
+.page-image-wrap.is-loaded .blur-placeholder {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* ========== الصورة الحقيقية مع تأثير Blur-Up ========== */
+.menu-photo {
+    width: 100%;
+    height: 100%;
+    /* لو صورك بنفس مقاس الصفحة بالظبط خليها cover، ولو فيها كلام على الحروف سيبها cover أو غيّرها لـ contain */
+    object-fit: cover;
+    display: block;
+    filter: blur(18px);
+    transform: scale(1.04);
+    opacity: 0;
+    transition: filter 0.45s ease, transform 0.45s ease, opacity 0.35s ease;
+    pointer-events: none;
+}
+
+.page-image-wrap.is-loaded .menu-photo {
+    filter: blur(0);
+    transform: scale(1);
+    opacity: 1;
+}
+
+/* لو نسيت تحط صورة معينة أثناء التجربة تظهر رسالة أنيقة بدل أيقونة مكسورة */
+.page-image-wrap.is-error .blur-placeholder {
+    animation: none;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.page-image-wrap.is-error .blur-skeleton,
+.page-image-wrap.is-error .blur-photos {
+    display: none;
+}
+
+@keyframes pageShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* ========== أزرار التحكم بالأسفل ========== */
+.controls-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.nav-btn {
+    background-color: var(--page-bg);
+    color: var(--text-brown);
+    border: 1px solid var(--gold-accent);
+    padding: 6px 16px;
+    border-radius: 25px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-btn:active,
+.nav-btn:hover {
+    background-color: var(--gold-accent);
+    color: #fff;
+}
+
+#page-indicator {
+    color: var(--page-bg);
+    font-family: 'Cinzel', serif;
+    font-size: 0.82rem;
+    min-width: 78px;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.swipe-hint {
+    font-size: 0.65rem;
+    color: rgba(246, 239, 226, 0.6);
+    letter-spacing: 0.5px;
+}
